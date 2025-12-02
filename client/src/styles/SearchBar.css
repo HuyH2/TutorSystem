@@ -1,0 +1,386 @@
+.search-bar-container {
+    position: relative;
+    width: 100%;
+}
+
+.search-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    max-height: 480px;
+    overflow-y: auto;
+    z-index: 1000;
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-header {
+    padding: 12px 20px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e0e0e0;
+    font-size: 13px;
+    color: #666;
+    font-weight: 600;
+    border-radius: 12px 12px 0 0;
+}
+
+.search-result-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+@keyframes highlightPulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 2px 4px rgba(255, 107, 107, 0.3);
+    }
+    50% {
+        transform: scale(1.02);
+        box-shadow: 0 4px 8px rgba(255, 107, 107, 0.5);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 2px 4px rgba(255, 107, 107, 0.3);
+    }
+}
+
+.search-result-item:hover {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.dropdown-loading {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    animation: loadingPulse 1.5s infinite;
+}
+
+@keyframes loadingPulse {
+    0%, 100% {
+        opacity: 0.7;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+.search-box:focus {
+    outline: none;
+    border: 2px solid #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.no-results {
+    padding: 40px 20px;
+    text-align: center;
+    color: #666;
+}
+
+.no-results-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+.no-results-text {
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.no-results-suggestion {
+    font-size: 14px;
+    color: #999;
+    font-style: italic;
+}
+
+.search-result-item:last-child {
+    border-bottom: none;
+    border-radius: 0 0 12px 12px;
+}
+
+.result-thumbnail {
+    width: 80px;
+    height: 50px;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.result-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.result-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.result-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.result-title mark {
+    background: #FFE082;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+
+.result-instructor {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.result-instructor mark {
+    background: #FFE082;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+
+.result-time {
+    font-size: 12px;
+    color: #999;
+}
+
+.result-arrow {
+    font-size: 20px;
+    color: #999;
+    flex-shrink: 0;
+}
+
+/* Scrollbar styling */
+.search-dropdown::-webkit-scrollbar {
+    width: 8px;
+}
+
+.search-dropdown::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 0 12px 12px 0;
+}
+
+.search-dropdown::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+}
+
+.search-dropdown::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .search-dropdown {
+        max-height: 360px;
+    }
+
+    .result-thumbnail {
+        width: 60px;
+        height: 40px;
+    }
+
+    .result-title {
+        font-size: 14px;
+    }
+}
+
+/* New styles for tutor and course search */
+.dropdown-loading {
+    padding: 15px;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+}
+
+.search-section {
+    border-bottom: 1px solid #eee;
+}
+
+.search-section:last-child {
+    border-bottom: none;
+}
+
+.section-header {
+    padding: 10px 15px;
+    background: #f8f9fa;
+    font-weight: 600;
+    font-size: 14px;
+    color: #2c3e50;
+    border-bottom: 1px solid #eee;
+}
+
+.tutor-item {
+    background: #f9fff9;
+}
+
+.course-item {
+    background: #fff9f9;
+}
+
+.result-subjects {
+    font-size: 12px;
+    color: #3498db;
+    margin: 2px 0;
+}
+
+.tutor-stats,
+.course-stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+}
+
+.tutor-stats span,
+.course-stats span {
+    font-size: 11px;
+    background: rgba(52, 152, 219, 0.1);
+    padding: 2px 6px;
+    border-radius: 10px;
+    color: #2c3e50;
+}
+
+.quick-book-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-left: 10px;
+}
+
+.quick-book-btn:hover:not(:disabled) {
+    background: #218838;
+}
+
+.quick-book-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+}
+
+.no-results {
+    padding: 20px 15px;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+}
+
+.course-item {
+    display: block;
+}
+
+.course-item .result-content {
+    width: 100%;
+}
+
+.course-item .result-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+    display: block;
+    line-height: 1.4;
+    padding-right: 100px; /* Space for badge */
+}
+
+.course-item .result-description {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.course-subject {
+    font-weight: 500;
+    color: #3498db;
+}
+
+.course-tutor {
+    color: #666;
+}
+
+.course-details {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.course-price,
+.course-duration,
+.course-level {
+    font-size: 12px;
+    background: rgba(52, 152, 219, 0.1);
+    padding: 4px 8px;
+    border-radius: 12px;
+    color: #2c3e50;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.register-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: auto;
+}
+
+.register-btn:hover {
+    background: #218838;
+    transform: scale(1.05);
+}
+
+.register-btn:active {
+    transform: scale(0.98);
+}
+
+/* Search highlight */
+.search-highlight {
+    background: #FFE082;
+    padding: 1px 3px;
+    border-radius: 3px;
+    font-weight: 600;
+    display: inline;
+    position: relative;
+    z-index: 1;
+}

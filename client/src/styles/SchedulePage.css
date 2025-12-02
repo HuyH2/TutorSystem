@@ -2,7 +2,7 @@
 .schedule-page {
     min-height: 100vh;
     width: 100%;
-    background-color: #ffffff;
+    background: linear-gradient(135deg, #1565C0 0%, #0d47a1 100%);
     position: relative;
     margin: 0;
     padding: 0;
@@ -65,8 +65,8 @@
 .navbar-center {
     flex: 1;
     display: flex;
-    justify-content: center;
-    margin: 0 40px;
+    justify-content: flex-end;
+    margin: 0 20px;
 }
 
 .search-box {
@@ -174,13 +174,14 @@
 .sidebar {
     position: fixed;
     left: 0;
-    top: 95px;
+    top: 93px;
+    bottom: 0;
     width: 70px;
-    height: calc(100vh - 95px);
     background-color: #1565C0;
     transition: width 0.3s ease;
     overflow: hidden;
     z-index: 999;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
 }
 
 .sidebar.expanded {
@@ -221,9 +222,9 @@
 /* Main Content */
 .main-content {
     margin-left: 70px;
-    margin-top: 95px;
+    margin-top: 93px;
     padding: 40px;
-    min-height: calc(100vh - 95px);
+    min-height: calc(100vh - 93px);
     background-color: #ffffff;
 }
 

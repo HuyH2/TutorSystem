@@ -5,7 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import './../styles/HomePage.css'; 
 
 // Đảm bảo logo nằm đúng vị trí trong assets/images
-import hcmutLogo from '../assets/images/hcmut_logo.png'; 
+// Use logo from public directory
+const hcmutLogo = '/hcmut_logo.png'; 
 
 function HomePage() {
   // Sử dụng useNavigate để điều hướng khi nút được nhấn
@@ -25,7 +26,7 @@ function HomePage() {
           <img src={hcmutLogo} alt="Logo Bách Khoa" className="logo" />
           <div className="university-names">
             <p className="main-name">ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH</p>
-            <p className="sub-name highlight">TRƯỜNG ĐẠI HỌC BÁCH KHOA</p>
+            <p className="sub-name ">TRƯỜNG ĐẠI HỌC BÁCH KHOA</p>
           </div>
         </div>
 

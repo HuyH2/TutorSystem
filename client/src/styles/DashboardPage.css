@@ -1,8 +1,23 @@
+/* LiquidGlass Variables */
+:root {
+  --c-glass: #bbbbbc;
+  --c-light: #fff;
+  --c-dark: #000;
+  --c-content: #224;
+  --c-action: #0066cc;
+  --c-bg: #E8E8E9;
+  --glass-reflex-dark: 1;
+  --glass-reflex-light: 1;
+  --saturation: 150%;
+  --transition-duration: 400ms;
+  --transition-easing: cubic-bezier(1, 0.0, 0.4, 1);
+}
+
 /* Dashboard Page Styles */
 .dashboard-page {
     min-height: 100vh;
     width: 100%;
-    background-color: #ffffff;
+    background: linear-gradient(135deg, #1565C0 0%, #0d47a1 100%);
     position: relative;
     margin: 0;
     padding: 0;
@@ -28,7 +43,7 @@
 .navbar-left {
     display: flex;
     align-items: center;
-    flex: 1;
+    flex: 2;
 }
 
 .navbar-logo {
@@ -65,8 +80,8 @@
 .navbar-center {
     flex: 1;
     display: flex;
-    justify-content: center;
-    margin: 0 40px;
+    justify-content: flex-end;
+    margin: 0 20px;
 }
 
 .search-box {
@@ -175,7 +190,7 @@
 /* Sidebar */
 .sidebar {
     position: fixed;
-    top: 95px;
+    top: 93px;
     left: 0;
     bottom: 0;
     width: 70px;
@@ -227,26 +242,51 @@
 /* Main Content */
 .main-content {
     margin-left: 70px;
-    margin-top: 95px;
+    margin-top: 93px;
     padding: 40px;
-    min-height: calc(100vh - 95px);
+    min-height: calc(100vh - 93px);
 }
 
 .welcome-section {
     margin-bottom: 40px;
+    text-align: center;
 }
 
 .welcome-title {
-    font-size: 32px;
-    font-weight: 700;
-    color: #1565C0;
+    font-size: 48px;
+    font-weight: 900;
+    color: #000000;
+    text-shadow: 0 2px 4px rgba(255, 255, 255, 0.3);
     margin: 0 0 10px 0;
+    display: inline-block;
+    
+    /* Liquid Glass Effect */
+    border-radius: 50px;
+    padding: 20px 50px;
+    background-color: color-mix(in srgb, var(--c-glass) 25%, transparent);
+    backdrop-filter: blur(6px) saturate(var(--saturation));
+    -webkit-backdrop-filter: blur(6px) saturate(var(--saturation));
+    
+    box-shadow: 
+        inset 0 0 0 1px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 15%), transparent),
+        inset 2px 4px 0px -2px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 95%), transparent), 
+        inset -3px -3px 0px -2px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 85%), transparent), 
+        inset -4px -10px 2px -6px color-mix(in srgb, var(--c-light) calc(var(--glass-reflex-light) * 70%), transparent), 
+        inset -1px -2px 6px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 15%), transparent), 
+        inset -2px 3px 0px -2px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 25%), transparent), 
+        inset 0px 4px 6px -2px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 25%), transparent), 
+        inset 3px -8px 2px -4px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 15%), transparent), 
+        0px 2px 8px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 15%), transparent), 
+        0px 8px 24px 0px color-mix(in srgb, var(--c-dark) calc(var(--glass-reflex-dark) * 12%), transparent);
+    
+    transition: transform var(--transition-duration) var(--transition-easing),
+                box-shadow var(--transition-duration) var(--transition-easing);
 }
 
 .welcome-subtitle {
     font-size: 16px;
     color: #666;
-    margin: 0;
+    margin: 15px 0 0 0;
 }
 
 /* Stats Container */
@@ -344,11 +384,12 @@
 }
 
 .tutor-avatar {
-    width: 60px;
+    width: 80px;
     height: 60px;
-    border-radius: 50%;
+    border-radius: 8px;
     overflow: hidden;
-    border: 3px solid #1565C0;
+    border: 2px solid #1565C0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .tutor-avatar img {
@@ -393,6 +434,72 @@
 .session-date {
     font-size: 14px;
     color: #666;
+}
+
+/* Status and Payment Badges */
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    white-space: nowrap;
+}
+
+.status-badge.status-pending {
+    background-color: #FFF3E0;
+    color: #E65100;
+    border: 1px solid #FFB74D;
+}
+
+.status-badge.status-confirmed {
+    background-color: #E8F5E9;
+    color: #2E7D32;
+    border: 1px solid #66BB6A;
+}
+
+.status-badge.status-cancelled {
+    background-color: #FFEBEE;
+    color: #C62828;
+    border: 1px solid #EF5350;
+}
+
+.payment-badge {
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    white-space: nowrap;
+}
+
+.payment-badge.payment-pending {
+    background-color: #FFF9C4;
+    color: #F57F17;
+    border: 1px solid #FDD835;
+}
+
+.no-sessions {
+    text-align: center;
+    padding: 40px 20px;
+    color: #666;
+}
+
+.no-sessions p {
+    margin: 10px 0;
+    font-size: 16px;
+}
+
+.no-sessions .hint {
+    font-size: 14px;
+    color: #999;
+    font-style: italic;
 }
 
 .confirm-btn {
