@@ -5,6 +5,7 @@ const { protect: auth } = require('../middleware/auth');
 const {
   createBooking,
   getMyBookings,
+  getTutorBookingRequests,
   getBookingById,
   updateBookingStatus,
   cancelBooking,
@@ -76,6 +77,11 @@ router.post('/', auth, createBooking);
 // @desc    Get user's bookings
 // @access  Private
 router.get('/my-bookings', auth, getMyBookings);
+
+// @route   GET /api/bookings/tutor-requests
+// @desc    Get tutor's booking requests
+// @access  Private (Tutor only)
+router.get('/tutor-requests', auth, getTutorBookingRequests);
 
 // @route   GET /api/bookings/:id
 // @desc    Get booking by ID

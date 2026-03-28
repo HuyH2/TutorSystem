@@ -417,6 +417,45 @@ const searchCourses = async (req, res) => {
   }
 };
 
+// @desc    Sync currentStudents count based on actual bookings
+// @route   POST /api/courses/sync-students
+// @access  Public (for now, should be admin only in production)
+const syncCourseStudents = async (req, res) => {
+  try {
+    const courses = await Course.find({});
+    let updatedCount = 0;
+
+    for (const course of courses) {
+      // Count active bookings (pending, confirmed, in-progress)
+      const activeBookings = await Booking.countDocuments({
+        course: course._id,
+        status: { $in: ['pending', 'confirmed', 'in-progress'] }
+      });
+
+      if (course.currentStudents !== activeBookings) {
+        console.log(`Syncing course ${course.title}: ${course.currentStudents} -> ${activeBookings}`);
+        course.currentStudents = activeBookings;
+        await course.save();
+        updatedCount++;
+      }
+    }
+
+    res.json({
+      success: true,
+      message: `Synced ${updatedCount} courses`,
+      updatedCount
+    });
+
+  } catch (error) {
+    console.error('Sync course students error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error syncing course students',
+      error: error.message
+    });
+  }
+};
+
 module.exports = {
   getCourses,
   getCourseById,
@@ -424,5 +463,6 @@ module.exports = {
   updateCourse,
   deleteCourse,
   addCourseReview,
-  searchCourses
+  searchCourses,
+  syncCourseStudents
 };

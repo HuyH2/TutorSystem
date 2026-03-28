@@ -63,6 +63,22 @@ const seedAll = async () => {
     });
     await testStudent.save();
 
+    // Create demo mentee for report/presentation
+    const demoMentee = new User({
+      email: 'mentee.demo@hcmut.edu.vn',
+      password: '123456',
+      role: 'mentee',
+      profile: {
+        firstName: 'Nguyễn',
+        lastName: 'Văn Demo',
+        phone: '0909876543',
+        bio: 'Sinh viên năm 3 ngành Khoa học Máy tính - Tài khoản demo'
+      },
+      isActive: true,
+      isVerified: true
+    });
+    await demoMentee.save();
+
     // Create Math tutor
     const mathTutor = new User({
       email: 'tutor.math@hcmut.edu.vn',
@@ -329,9 +345,10 @@ const seedAll = async () => {
     console.log(`   - ${bookingCount} bookings`);
     
     console.log('\n🔐 Test accounts:');
-    console.log('   👨‍🎓 Students:');
+    console.log('   👨‍🎓 Students/Mentees:');
     console.log('      • student@hcmut.edu.vn / 123456');
     console.log('      • student.test@hcmut.edu.vn / password123');
+    console.log('      • mentee.demo@hcmut.edu.vn / 123456 (Demo account)');
     console.log('   👨‍🏫 Tutors:');
     console.log('      • tutor.math@hcmut.edu.vn / 123456');
     console.log('      • tutor.programming@hcmut.edu.vn / 123456');

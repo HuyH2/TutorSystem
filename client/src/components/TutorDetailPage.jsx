@@ -209,7 +209,6 @@ const TutorDetailPage = () => {
                                     <p className="course-subject">{course.subject}</p>
                                     <p className="course-description">{course.description}</p>
                                     <div className="course-footer">
-                                        <span className="course-price">{course.price?.toLocaleString()}đ</span>
                                         <span className="course-duration">⏱️ {course.duration} phút</span>
                                     </div>
                                 </div>

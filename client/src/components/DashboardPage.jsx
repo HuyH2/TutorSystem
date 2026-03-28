@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './../styles/DashboardPage.css';
 // Use logo from public directory
@@ -22,6 +22,13 @@ const DashboardPage = () => {
     const [isMenuExpanded, setIsMenuExpanded] = useState(false);
     const [currentTime, setCurrentTime] = useState(new Date());
     const [upcomingSessions, setUpcomingSessions] = useState([]);
+    const [cancellingId, setCancellingId] = useState(null);
+    const [stats, setStats] = useState({
+        pendingCourses: 0,
+        confirmedCourses: 0,
+        totalTutors: 0,
+        totalSessions: 0
+    });
     
     // Cập nhật đồng hồ mỗi giây
     useEffect(() => {
@@ -31,28 +38,49 @@ const DashboardPage = () => {
         return () => clearInterval(timer);
     }, []);
 
-    // Fetch dashboard data from API  
-    useEffect(() => {
-        const fetchDashboardData = async () => {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                console.log('No token found, user needs to login');
-                setUpcomingSessions([]);
-                return;
-            }
+    // Fetch dashboard data function - tách ra để có thể gọi lại
+    const fetchDashboardData = useCallback(async () => {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            console.log('No token found, user needs to login');
+            setUpcomingSessions([]);
+            return;
+        }
 
-            try {
-                // Fetch all bookings (pending + confirmed)
-                const response = await fetch('http://localhost:5000/api/bookings/my-bookings', {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-                
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.success && data.bookings?.length > 0) {
-                        const sessions = data.bookings.map(booking => ({
+        try {
+            // Fetch all bookings (pending + confirmed)
+            const response = await fetch('http://localhost:5000/api/bookings/my-bookings', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success && data.bookings?.length > 0) {
+                    // Tính toán stats từ bookings
+                    const pendingCount = data.bookings.filter(b => b.status === 'pending').length;
+                    const confirmedCount = data.bookings.filter(b => b.status === 'confirmed').length;
+                    const uniqueTutors = new Set(data.bookings.map(b => b.tutor?._id)).size;
+                    const totalSessionsCount = data.bookings
+                        .filter(b => b.status !== 'cancelled')
+                        .reduce((sum, b) => {
+                            // Lấy số sessions từ booking hoặc course
+                            const sessionNum = typeof b.sessions === 'number' ? b.sessions : 
+                                               (b.course?.sessions || 1);
+                            return sum + sessionNum;
+                        }, 0);
+                    
+                    setStats({
+                        pendingCourses: pendingCount,
+                        confirmedCourses: confirmedCount,
+                        totalTutors: uniqueTutors,
+                        totalSessions: totalSessionsCount
+                    });
+
+                    const sessions = data.bookings
+                        .filter(booking => booking.status !== 'cancelled') // Lọc bỏ khóa đã hủy
+                        .map(booking => ({
                             id: booking._id,
                             courseId: booking.course?._id,
                             subject: booking.course?.title || 'Khóa học',
@@ -65,22 +93,96 @@ const DashboardPage = () => {
                             paymentStatus: booking.payment?.status,
                             avatar: '/api/placeholder/40/40'
                         }));
-                        setUpcomingSessions(sessions);
-                    } else {
-                        setUpcomingSessions([]);
-                    }
+                    setUpcomingSessions(sessions);
                 } else {
-                    console.error('Failed to fetch bookings');
                     setUpcomingSessions([]);
+                    setStats({
+                        pendingCourses: 0,
+                        confirmedCourses: 0,
+                        totalTutors: 0,
+                        totalSessions: 0
+                    });
                 }
-            } catch (error) {
-                console.error('Error fetching dashboard data:', error);
+            } else {
+                console.error('Failed to fetch bookings');
                 setUpcomingSessions([]);
+            }
+        } catch (error) {
+            console.error('Error fetching dashboard data:', error);
+            setUpcomingSessions([]);
+        }
+    }, []);
+
+    // Fetch data on mount and when language changes
+    useEffect(() => {
+        fetchDashboardData();
+    }, [language, fetchDashboardData]);
+
+    // Listen for booking events to refresh data
+    useEffect(() => {
+        const handleBookingChange = () => {
+            console.log('📢 Booking changed, refreshing dashboard...');
+            fetchDashboardData();
+        };
+
+        // Listen for storage events (cross-tab communication)
+        const handleStorageChange = (e) => {
+            if (e.key === 'bookingStatusChanged') {
+                console.log('📢 Booking status changed from another tab, refreshing...');
+                fetchDashboardData();
             }
         };
 
-        fetchDashboardData();
-    }, [language]);
+        window.addEventListener('bookingCreated', handleBookingChange);
+        window.addEventListener('bookingCancelled', handleBookingChange);
+        window.addEventListener('bookingStatusChanged', handleBookingChange);
+        window.addEventListener('storage', handleStorageChange);
+
+        return () => {
+            window.removeEventListener('bookingCreated', handleBookingChange);
+            window.removeEventListener('bookingCancelled', handleBookingChange);
+            window.removeEventListener('bookingStatusChanged', handleBookingChange);
+            window.removeEventListener('storage', handleStorageChange);
+        };
+    }, [fetchDashboardData]);
+
+    // Handle cancel booking
+    const handleCancelBooking = async (bookingId, courseTitle) => {
+        if (!window.confirm(`Bạn có chắc muốn hủy đăng ký khóa học "${courseTitle}"?`)) {
+            return;
+        }
+
+        setCancellingId(bookingId);
+        const token = localStorage.getItem('token');
+        
+        try {
+            const response = await fetch(`http://localhost:5000/api/bookings/${bookingId}/cancel`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    reason: 'Hủy đăng ký từ dashboard'
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                alert('Hủy đăng ký thành công!');
+                // Refresh toàn bộ dữ liệu dashboard
+                fetchDashboardData();
+            } else {
+                alert(data.message || 'Không thể hủy đăng ký. Vui lòng thử lại.');
+            }
+        } catch (error) {
+            console.error('Error cancelling booking:', error);
+            alert('Đã xảy ra lỗi khi hủy đăng ký.');
+        } finally {
+            setCancellingId(null);
+        }
+    };
 
     return (
         <div className="dashboard-page">
@@ -170,41 +272,54 @@ const DashboardPage = () => {
                 {/* Stats Boxes */}
                 <div className="stats-container">
                     <div className="stat-box">
-                        <div className="stat-number">8</div>
-                        <div className="stat-label">{t('sessionsThisWeek')}</div>
-                        <div className="stat-description">{t('scheduledSessions')}</div>
+                        <div className="stat-number">{stats.pendingCourses}</div>
+                        <div className="stat-label">Chờ duyệt</div>
+                        <div className="stat-description">Khóa học đang chờ xác nhận</div>
                     </div>
                     <div className="stat-box">
-                        <div className="stat-number">12</div>
-                        <div className="stat-label">{t('connectedTutors')}</div>
-                        <div className="stat-description">{t('differentTutors')}</div>
+                        <div className="stat-number">{stats.confirmedCourses}</div>
+                        <div className="stat-label">Đã duyệt</div>
+                        <div className="stat-description">Khóa học đã được xác nhận</div>
                     </div>
                     <div className="stat-box">
-                        <div className="stat-number">45</div>
-                        <div className="stat-label">{t('completedSessions')}</div>
-                        <div className="stat-description">{t('sessionsCompleted')}</div>
+                        <div className="stat-number">{stats.totalTutors}</div>
+                        <div className="stat-label">Gia sư</div>
+                        <div className="stat-description">Số gia sư đã kết nối</div>
                     </div>
                     <div className="stat-box">
-                        <div className="stat-number">90</div>
-                        <div className="stat-label">{t('studyHours')}</div>
-                        <div className="stat-description">{t('totalTime')}</div>
+                        <div className="stat-number">{stats.totalSessions}</div>
+                        <div className="stat-label">Tổng buổi học</div>
+                        <div className="stat-description">Số buổi học đã đăng ký</div>
                     </div>
                 </div>
 
                 {/* Upcoming Sessions */}
                 <div className="upcoming-sessions">
                     <h2 className="section-title">{t('upcomingSessions')}</h2>
-                    <p className="section-subtitle">{t('viewUpcoming')}</p>
+                    <p className="section-subtitle">
+                        {upcomingSessions.length > 0 
+                            ? `Xem ${upcomingSessions.length} khóa học đã đăng ký của bạn`
+                            : 'Bạn chưa có khóa học nào'}
+                    </p>
                     
                     <div className="sessions-list">
                         {upcomingSessions.map(session => (
                             <div 
                                 key={session.id} 
                                 className="session-card"
-                                onClick={() => navigate(`/course/${session.courseId}`)}
-                                style={{ cursor: 'pointer' }}
                             >
-                                <div className="session-left">
+                                {/* Status badge ở góc trên bên phải */}
+                                <span className={`status-badge corner-badge status-${session.status}`}>
+                                    {session.status === 'pending' ? '⏳ Chờ duyệt' : 
+                                     session.status === 'confirmed' ? '✅ Đã duyệt' : 
+                                     session.status === 'cancelled' ? '❌ Đã hủy' : session.status}
+                                </span>
+                                
+                                <div 
+                                    className="session-left"
+                                    onClick={() => navigate(`/course/${session.courseId}`)}
+                                    style={{ cursor: 'pointer', flex: 1 }}
+                                >
                                     <div className="tutor-avatar">
                                         <img src={session.avatar} alt={session.tutor} />
                                     </div>
@@ -214,18 +329,24 @@ const DashboardPage = () => {
                                     </div>
                                 </div>
                                 <div className="session-right">
-                                    <div className="session-time">{session.time}</div>
-                                    <div className="session-date">{session.date}</div>
-                                    <span className={`status-badge status-${session.status}`}>
-                                        {session.status === 'pending' ? '⏳ Chờ duyệt' : 
-                                         session.status === 'confirmed' ? '✅ Đã duyệt' : 
-                                         session.status === 'cancelled' ? '❌ Đã hủy' : session.status}
-                                    </span>
-                                    {session.paymentStatus === 'pending' && (
-                                        <span className="payment-badge payment-pending">
-                                            💳 Chưa thanh toán
-                                        </span>
-                                    )}
+                                    <div className="session-datetime">
+                                        <div className="session-date">{session.date}</div>
+                                        <div className="session-time">{session.time}</div>
+                                    </div>
+                                    <div className="session-actions">
+                                        {session.status === 'pending' && (
+                                            <button
+                                                className="cancel-booking-btn"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleCancelBooking(session.id, session.subject);
+                                                }}
+                                                disabled={cancellingId === session.id}
+                                            >
+                                                {cancellingId === session.id ? '⏳ Đang hủy...' : '🗑️ Hủy đăng ký'}
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         ))}

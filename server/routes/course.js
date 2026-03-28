@@ -9,10 +9,11 @@ const {
   updateCourse,
   deleteCourse,
   addCourseReview,
-  searchCourses
+  searchCourses,
+  syncCourseStudents
 } = require('../controllers/courseController');
 
-console.log('Imported functions:', { getCourses, getCourseById, createCourse, updateCourse, deleteCourse, addCourseReview, searchCourses });
+console.log('Imported functions:', { getCourses, getCourseById, createCourse, updateCourse, deleteCourse, addCourseReview, searchCourses, syncCourseStudents });
 
 // Validation middleware for course creation/update
 const courseValidation = [
@@ -59,6 +60,11 @@ const reviewValidation = [
 // @desc    Search courses by query
 // @access  Public
 router.get('/search', searchCourses);
+
+// @route   POST /api/courses/sync-students
+// @desc    Sync currentStudents count based on actual bookings
+// @access  Public (for now)
+router.post('/sync-students', syncCourseStudents);
 
 // @route   GET /api/courses
 // @desc    Get all courses with filters

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {Link, useNavigate} from 'react-router-dom';
 import './../styles/LoginPage.css';
 
-// Import logo
+// Import logo and background
 // Use logo from public directory
 const hcmutLogo = '/hcmut_logo.png';
 
@@ -55,8 +55,13 @@ const LoginPage = () => {
                 localStorage.setItem('token', data.data.token);
                 localStorage.setItem('user', JSON.stringify(data.data.user));
                 
-                // Navigate to dashboard
-                navigate('/dashboard');
+                // Navigate based on user role
+                const userRole = data.data.user?.role;
+                if (userRole === 'tutor') {
+                    navigate('/tutor-dashboard');
+                } else {
+                    navigate('/dashboard');
+                }
             } else {
                 setError(data.message || 'Đăng nhập thất bại');
             }

@@ -14,6 +14,74 @@ const CourseDetailPage = () => {
     const [isMenuExpanded, setIsMenuExpanded] = useState(false);
     const [course, setCourse] = useState(null);
     const [activeTab, setActiveTab] = useState('overview');
+    const [isEnrolling, setIsEnrolling] = useState(false);
+
+    // Hàm đăng ký khóa học
+    const handleEnroll = async () => {
+        const token = localStorage.getItem('token');
+        
+        if (!token) {
+            alert('Vui lòng đăng nhập để đăng ký khóa học!');
+            navigate('/login');
+            return;
+        }
+
+        if (!id) {
+            alert('Không tìm thấy thông tin khóa học!');
+            return;
+        }
+
+        setIsEnrolling(true);
+
+        try {
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() + 7);
+            
+            const bookingData = {
+                courseId: id,
+                startDate: startDate.toISOString(),
+                sessions: 1,
+                notes: 'Đăng ký từ trang chi tiết khóa học',
+                preferredPlatform: 'zoom'
+            };
+            
+            console.log('📝 Đang gửi yêu cầu đăng ký...', bookingData);
+            
+            const response = await fetch('http://localhost:5000/api/bookings', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(bookingData)
+            });
+
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+                alert('✅ Đăng ký khóa học thành công!\n\n' +
+                      'Yêu cầu của bạn đang chờ duyệt.\n' +
+                      'Vui lòng kiểm tra Dashboard để theo dõi trạng thái.');
+                navigate('/dashboard');
+            } else {
+                console.error('Booking failed:', data);
+                let errorMessage = 'Không thể đăng ký khóa học';
+                
+                if (data.message) {
+                    errorMessage = data.message;
+                } else if (data.errors && data.errors.length > 0) {
+                    errorMessage = data.errors[0].msg || data.errors[0].message || errorMessage;
+                }
+                
+                alert('❌ Lỗi: ' + errorMessage);
+            }
+        } catch (error) {
+            console.error('Booking error:', error);
+            alert('❌ Có lỗi xảy ra khi đăng ký khóa học. Vui lòng thử lại.');
+        } finally {
+            setIsEnrolling(false);
+        }
+    };
 
     // Cập nhật đồng hồ
     useEffect(() => {
@@ -68,7 +136,6 @@ const CourseDetailPage = () => {
                         lastName: 'Tutor'
                     }
                 },
-                price: 200000,
                 duration: 120,
                 level: 'Beginner',
                 subject: 'Programming',
@@ -234,7 +301,13 @@ const CourseDetailPage = () => {
                                     <p>{t('learnAnywhere')}</p>
                                 </div>
                             </div>
-                            <button className="enroll-btn">{t('enrollNow')}</button>
+                            <button 
+                                className="enroll-btn"
+                                onClick={handleEnroll}
+                                disabled={isEnrolling}
+                            >
+                                {isEnrolling ? '⏳ Đang xử lý...' : t('enrollNow')}
+                            </button>
                         </div>
                     </div>
                 </div>

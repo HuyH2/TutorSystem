@@ -1,6 +1,10 @@
 .course-detail-page {
     min-height: 100vh;
-    background: linear-gradient(135deg, #1565C0 0%, #0d47a1 100%);
+    background: linear-gradient(135deg, rgba(21, 101, 192, 0.4) 0%, rgba(13, 71, 161, 0.5) 100%),
+                url('../assets/images/hcmut_nen.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
     position: relative;
 }
 
@@ -251,6 +255,8 @@
 .hero-sidebar {
     width: 380px;
     flex-shrink: 0;
+    position: relative;
+    z-index: 10;
 }
 
 .hero-info-box {
@@ -258,6 +264,8 @@
     border-radius: 12px;
     padding: 28px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 10;
 }
 
 .course-info-item {
@@ -302,12 +310,20 @@
     transition: all 0.3s ease;
     background: #00BCD4;
     color: white;
+    position: relative;
+    z-index: 100;
 }
 
 .enroll-btn:hover {
     background: #0097A7;
     transform: translateY(-2px);
     box-shadow: 0 4px 15px rgba(0, 188, 212, 0.4);
+}
+
+.enroll-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    transform: none;
 }
 
 /* Instructor Section - Before Tabs */

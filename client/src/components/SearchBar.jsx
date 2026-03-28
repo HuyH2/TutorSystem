@@ -169,6 +169,10 @@ const SearchBar = () => {
                       'Yêu cầu của bạn đang chờ duyệt.\n' +
                       'Vui lòng kiểm tra Dashboard để theo dõi trạng thái.');
                 setShowDropdown(false);
+                
+                // Dispatch event để Dashboard biết cần refresh
+                window.dispatchEvent(new CustomEvent('bookingCreated'));
+                
                 // Redirect to dashboard
                 navigate('/dashboard');
             } else {
@@ -248,7 +252,6 @@ const SearchBar = () => {
                                         </p>
                                         <div className="tutor-stats">
                                             <span className="rating">⭐ {tutor.tutorProfile?.rating?.average || 0}/5</span>
-                                            <span className="price">💰 {(tutor.tutorProfile?.hourlyRate || 0).toLocaleString()}đ/h</span>
                                             <span className="experience">📚 {tutor.tutorProfile?.experience || 0} năm</span>
                                         </div>
                                     </div>
@@ -282,7 +285,6 @@ const SearchBar = () => {
                                             )}
                                         </p>
                                         <div className="course-details">
-                                            <span className="course-price">💰 {course.price.toLocaleString()}đ</span>
                                             <span className="course-duration">⏱️ {course.duration}h</span>
                                             <span className="course-level">🎯 {course.level}</span>
                                             <button 

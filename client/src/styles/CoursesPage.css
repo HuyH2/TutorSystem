@@ -15,7 +15,11 @@
 
 .courses-page {
     min-height: 100vh;
-    background: linear-gradient(135deg, #1565C0 0%, #0d47a1 100%);
+    background: linear-gradient(135deg, rgba(21, 101, 192, 0.4) 0%, rgba(13, 71, 161, 0.5) 100%),
+                url('../assets/images/hcmut_nen.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
     position: relative;
 }
 
@@ -388,89 +392,98 @@
 .my-courses-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
-    gap: 25px;
-    margin-top: 20px;
+    gap: 30px;
+    margin-top: 30px;
 }
 
 .my-course-card {
-    background: color-mix(in srgb, var(--c-glass) 20%, transparent);
-    backdrop-filter: blur(6px) saturate(var(--saturation));
-    -webkit-backdrop-filter: blur(6px) saturate(var(--saturation));
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: linear-gradient(135deg, #1565C0 0%, #42A5F5 100%);
     border-radius: 20px;
-    overflow: hidden;
+    overflow: visible;
     transition: all 0.3s ease;
     position: relative;
+    box-shadow: 0 8px 32px rgba(21, 101, 192, 0.3);
+    border: 3px solid rgba(255, 255, 255, 0.5);
 }
 
 .my-course-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    transform: translateY(-8px);
+    box-shadow: 0 16px 48px rgba(21, 101, 192, 0.4);
+    border-color: rgba(255, 255, 255, 0.8);
 }
 
-.booking-status {
+.status-badge {
     position: absolute;
-    top: 15px;
-    right: 15px;
-    color: white;
-    padding: 6px 12px;
+    top: 16px;
+    right: 16px;
+    padding: 8px 16px;
     border-radius: 20px;
     font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    z-index: 2;
+    font-weight: 700;
+    z-index: 100;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    cursor: default;
+    background: #28a745;
+    color: white;
+    border: 2px solid white;
+    white-space: nowrap;
+    min-width: 30px;
+    text-align: center;
+}
+
+.status-badge.confirmed {
+    background: #28a745;
 }
 
 .my-course-card .course-content {
-    padding: 25px;
+    padding: 55px 25px 25px 25px;
 }
 
 .my-course-card .course-title {
     font-size: 1.4rem;
     font-weight: 700;
-    color: #333;
-    margin-bottom: 8px;
+    color: #ffffff;
+    margin-bottom: 20px;
     line-height: 1.3;
-}
-
-.course-subject {
-    color: #666;
-    font-size: 14px;
-    margin-bottom: 15px;
-    font-weight: 500;
+    text-align: center;
 }
 
 .course-tutor {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     margin-bottom: 20px;
-    padding: 12px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
+    color: #ffffff;
+    padding: 12px 15px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
 .tutor-label {
-    font-size: 14px;
-    color: #666;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.9);
 }
 
 .tutor-name {
-    font-weight: 600;
-    color: #333;
+    font-weight: 500;
+    color: #ffffff;
+    font-size: 14px;
 }
 
 .booking-details {
-    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 15px 20px;
+    border: 2px solid rgba(21, 101, 192, 0.3);
 }
 
 .detail-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 10px 0;
+    border-bottom: 1px solid #e0e0e0;
 }
 
 .detail-item:last-child {
@@ -479,13 +492,14 @@
 
 .detail-item .label {
     font-size: 14px;
-    color: #666;
+    color: #555;
     font-weight: 500;
 }
 
 .detail-item .value {
-    font-weight: 600;
-    color: #333;
+    font-weight: 700;
+    color: #1565C0;
+    font-size: 15px;
 }
 
 .course-actions {

@@ -17,7 +17,11 @@
 .dashboard-page {
     min-height: 100vh;
     width: 100%;
-    background: linear-gradient(135deg, #1565C0 0%, #0d47a1 100%);
+    background: linear-gradient(135deg, rgba(21, 101, 192, 0.4) 0%, rgba(13, 71, 161, 0.5) 100%),
+                url('../assets/images/hcmut_nen.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
     position: relative;
     margin: 0;
     padding: 0;
@@ -293,39 +297,49 @@
 .stats-container {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 25px;
+    gap: 20px;
     margin-bottom: 50px;
 }
 
 .stat-box {
     background: linear-gradient(135deg, #1565C0 0%, #42A5F5 100%);
-    padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 4px 15px rgba(21, 101, 192, 0.2);
+    padding: 25px 20px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(21, 101, 192, 0.25);
     color: #ffffff;
-    transition: transform 0.3s ease;
+    transition: all 0.3s ease;
+    text-align: center;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .stat-box:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 20px rgba(21, 101, 192, 0.3);
+    transform: translateY(-8px);
+    box-shadow: 0 12px 35px rgba(21, 101, 192, 0.35);
 }
 
 .stat-number {
-    font-size: 48px;
-    font-weight: 700;
-    margin-bottom: 10px;
+    font-size: 52px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    line-height: 1;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .stat-label {
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 5px;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .stat-description {
-    font-size: 14px;
-    opacity: 0.9;
+    font-size: 12px;
+    opacity: 0.85;
+    font-weight: 400;
 }
 
 /* Upcoming Sessions */
@@ -357,9 +371,10 @@
 }
 
 .session-card {
-    width: 945px;
+    width: 100%;
     max-width: 100%;
-    height: 104px;
+    min-height: 104px;
+    height: auto;
     background-color: #ffffff;
     border-radius: 12px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
@@ -367,6 +382,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 20px 30px;
+    padding-top: 35px;
     transition: all 0.3s ease;
     position: relative;
     z-index: 1;
@@ -420,20 +436,54 @@
 .session-right {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 25px;
     position: relative;
     z-index: 1;
+    flex-shrink: 0;
+    margin-left: auto;
+    padding-left: 40px;
+}
+
+.session-datetime {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.session-date {
+    font-size: 14px;
+    color: #666;
+    min-width: 100px;
+    text-align: center;
+    order: 2;
 }
 
 .session-time {
     font-size: 20px;
     font-weight: 700;
     color: #1565C0;
+    min-width: 140px;
+    text-align: center;
+    order: 1;
 }
 
-.session-date {
-    font-size: 14px;
-    color: #666;
+.session-actions {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+    min-width: 120px;
+    justify-content: flex-end;
+}
+
+.status-badge.corner-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-radius: 0 12px 0 12px;
+    z-index: 5;
 }
 
 /* Status and Payment Badges */
@@ -445,8 +495,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin-top: 8px;
     white-space: nowrap;
+    width: fit-content;
 }
 
 .status-badge.status-pending {
@@ -475,8 +525,8 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    margin-top: 6px;
     white-space: nowrap;
+    width: fit-content;
 }
 
 .payment-badge.payment-pending {
@@ -574,6 +624,55 @@
     border-color: rgba(21, 101, 192, 0.45);
     outline: none;
     box-shadow: 0 0 0 4px rgba(21, 101, 192, 0.18);
+}
+
+/* Cancel Booking Button */
+.cancel-booking-btn {
+    padding: 6px 16px;
+    border: 2px solid #d32f2f;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.24s ease;
+    background-color: #ffffff;
+    color: #d32f2f;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    width: fit-content;
+}
+
+.cancel-booking-btn:hover {
+    background-color: #d32f2f;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(211, 47, 47, 0.35);
+    transform: translateY(-1px);
+}
+
+.cancel-booking-btn:active {
+    background-color: #b71c1c;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    transform: translateY(0);
+}
+
+.cancel-booking-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    background-color: #f5f5f5;
+    color: #999;
+    border-color: #ddd;
+}
+
+.cancel-booking-btn:disabled:hover {
+    background-color: #f5f5f5;
+    color: #999;
+    transform: none;
 }
 
 /* Responsive */

@@ -374,6 +374,52 @@
     transform: scale(0.98);
 }
 
+/* Cancel button */
+.cancel-btn {
+    background: #ffffff;
+    color: #d32f2f;
+    border: 2px solid #d32f2f;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: auto;
+}
+
+.cancel-btn:hover {
+    background: #d32f2f;
+    color: #ffffff;
+    transform: scale(1.05);
+}
+
+.cancel-btn:active {
+    transform: scale(0.98);
+}
+
+/* Booking status tag */
+.booking-status-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-left: 10px;
+    font-weight: 500;
+    vertical-align: middle;
+}
+
+.booking-status-tag.status-pending {
+    background-color: #FFF3E0;
+    color: #E65100;
+    border: 1px solid #FFB74D;
+}
+
+.booking-status-tag.status-confirmed {
+    background-color: #E8F5E9;
+    color: #2E7D32;
+    border: 1px solid #66BB6A;
+}
+
 /* Search highlight */
 .search-highlight {
     background: #FFE082;

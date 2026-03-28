@@ -15,7 +15,11 @@
 
 .settings-page {
     min-height: 100vh;
-    background: linear-gradient(135deg, #1565C0 0%, #0d47a1 100%);
+    background: linear-gradient(135deg, rgba(21, 101, 192, 0.4) 0%, rgba(13, 71, 161, 0.5) 100%),
+                url('../assets/images/hcmut_nen.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
     position: relative;
 }
 

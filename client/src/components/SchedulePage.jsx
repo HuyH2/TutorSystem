@@ -13,6 +13,13 @@ const SchedulePage = () => {
     const [isMenuExpanded, setIsMenuExpanded] = useState(false);
     const [currentMonth, setCurrentMonth] = useState(new Date());
     const [scheduleData, setScheduleData] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    // Màu sắc cho các môn học
+    const courseColors = [
+        '#4CAF50', '#2196F3', '#FF9800', '#9C27B0', '#E91E63',
+        '#00BCD4', '#FF5722', '#795548', '#607D8B', '#3F51B5'
+    ];
 
     // Cập nhật đồng hồ mỗi giây
     useEffect(() => {
@@ -22,18 +29,20 @@ const SchedulePage = () => {
         return () => clearInterval(timer);
     }, []);
 
-    // Fetch schedule data from API
+    // Fetch confirmed bookings from API
     useEffect(() => {
         const fetchScheduleData = async () => {
             const token = localStorage.getItem('token');
             if (!token) {
                 console.log('No token found, please login');
                 setScheduleData([]);
+                setLoading(false);
                 return;
             }
 
             try {
-                const response = await fetch('http://localhost:5000/api/dashboard/sessions?days=30', {
+                // Lấy tất cả bookings của user
+                const response = await fetch('http://localhost:5000/api/bookings/my-bookings', {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }
@@ -41,19 +50,36 @@ const SchedulePage = () => {
                 
                 if (response.ok) {
                     const data = await response.json();
-                    if (data.success && data.sessions?.length > 0) {
-                        const scheduleData = data.sessions.map(session => ({
-                            id: session.id,
-                            courseId: session.course?._id || session.courseId,
-                            title: session.title,
-                            date: session.startDate ? 
-                                new Date(session.startDate).toISOString().split('T')[0] : 
-                                new Date().toISOString().split('T')[0],
-                            time: '08:00 - 09:30', // Can be enhanced with actual schedule
-                            instructor: session.isCurrentUser.student ? session.tutor.name : session.student.name,
-                            type: 'lesson'
-                        }));
-                        setScheduleData(scheduleData);
+                    console.log('Bookings data:', data);
+                    
+                    if (data.success && data.bookings?.length > 0) {
+                        // Chỉ lấy các booking đã được duyệt (confirmed)
+                        const confirmedBookings = data.bookings.filter(
+                            booking => booking.status === 'confirmed'
+                        );
+                        
+                        const scheduleItems = confirmedBookings.map((booking, index) => {
+                            // Lấy ngày từ schedule hoặc course
+                            const startDate = booking.schedule?.startDate || booking.createdAt;
+                            const courseSchedule = booking.course?.schedule;
+                            
+                            return {
+                                id: booking._id,
+                                courseId: booking.course?._id,
+                                title: booking.course?.title || 'Khóa học',
+                                shortName: (booking.course?.title || 'KH').substring(0, 15) + (booking.course?.title?.length > 15 ? '...' : ''),
+                                date: new Date(startDate),
+                                time: courseSchedule ? 
+                                    `${courseSchedule.startTime || '08:00'} - ${courseSchedule.endTime || '10:00'}` : 
+                                    '08:00 - 10:00',
+                                instructor: `${booking.tutor?.profile?.firstName || ''} ${booking.tutor?.profile?.lastName || 'Gia sư'}`.trim(),
+                                color: courseColors[index % courseColors.length],
+                                type: 'lesson'
+                            };
+                        });
+                        
+                        console.log('Schedule items:', scheduleItems);
+                        setScheduleData(scheduleItems);
                     } else {
                         setScheduleData([]);
                     }
@@ -64,6 +90,8 @@ const SchedulePage = () => {
             } catch (error) {
                 console.error('Error fetching schedule:', error);
                 setScheduleData([]);
+            } finally {
+                setLoading(false);
             }
         };
 
@@ -102,11 +130,12 @@ const SchedulePage = () => {
     // Lấy môn học cho một ngày cụ thể
     const getClassesForDay = (date) => {
         if (!date) return [];
-        return scheduleData.filter(item => 
-            item.date.getDate() === date.getDate() &&
-            item.date.getMonth() === date.getMonth() &&
-            item.date.getFullYear() === date.getFullYear()
-        );
+        return scheduleData.filter(item => {
+            const itemDate = new Date(item.date);
+            return itemDate.getDate() === date.getDate() &&
+                   itemDate.getMonth() === date.getMonth() &&
+                   itemDate.getFullYear() === date.getFullYear();
+        });
     };
 
     // Chuyển tháng
@@ -199,6 +228,18 @@ const SchedulePage = () => {
 
             {/* Main Content */}
             <main className="main-content">
+                {/* Schedule Info */}
+                <div className="schedule-info">
+                    <h1 className="schedule-title">📅 Lịch học của bạn</h1>
+                    {loading ? (
+                        <p className="schedule-subtitle">Đang tải lịch học...</p>
+                    ) : scheduleData.length === 0 ? (
+                        <p className="schedule-subtitle">Bạn chưa có khóa học nào được duyệt. Các khóa học được duyệt sẽ hiển thị trên lịch.</p>
+                    ) : (
+                        <p className="schedule-subtitle">Bạn có {scheduleData.length} khóa học đã được xác nhận</p>
+                    )}
+                </div>
+
                 {/* Calendar Section */}
                 <div className="calendar-section">
                     <div className="calendar-header">

@@ -18,6 +18,7 @@ const getMyBookings = async (req, res) => {
           select: 'profile tutorProfile'
         }
       })
+      .populate('tutor', 'profile tutorProfile')
       .sort({ createdAt: -1 });
 
     res.json({
@@ -30,6 +31,59 @@ const getMyBookings = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error while fetching bookings'
+    });
+  }
+};
+
+// @desc    Get tutor's booking requests
+// @route   GET /api/bookings/tutor-requests
+// @access  Private (Tutor only)
+const getTutorBookingRequests = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    // Check if user is a tutor
+    if (req.user.role !== 'tutor') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only tutors can access this endpoint'
+      });
+    }
+
+    const bookings = await Booking.find({ tutor: userId })
+      .populate('student', 'profile email')
+      .populate('course', 'title subject price duration schedule')
+      .sort({ createdAt: -1 });
+
+    // Separate by status
+    const pendingRequests = bookings.filter(b => b.status === 'pending');
+    const confirmedBookings = bookings.filter(b => b.status === 'confirmed');
+    const completedBookings = bookings.filter(b => b.status === 'completed');
+    const cancelledBookings = bookings.filter(b => b.status === 'cancelled' || b.status === 'rejected');
+
+    res.json({
+      success: true,
+      data: {
+        all: bookings,
+        pending: pendingRequests,
+        confirmed: confirmedBookings,
+        completed: completedBookings,
+        cancelled: cancelledBookings
+      },
+      stats: {
+        total: bookings.length,
+        pending: pendingRequests.length,
+        confirmed: confirmedBookings.length,
+        completed: completedBookings.length,
+        cancelled: cancelledBookings.length
+      }
+    });
+
+  } catch (error) {
+    console.error('Error fetching tutor booking requests:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while fetching booking requests'
     });
   }
 };
@@ -80,8 +134,17 @@ const createBooking = async (req, res) => {
       });
     }
 
-    // Check if course has available slots
-    if (course.currentStudents >= course.maxStudents) {
+    // Check if course has available slots - count actual active bookings instead of relying on currentStudents
+    const activeBookingsCount = await Booking.countDocuments({
+      course: courseId,
+      status: { $in: ['pending', 'confirmed', 'in-progress'] }
+    });
+    
+    console.log('Course currentStudents:', course.currentStudents);
+    console.log('Actual active bookings:', activeBookingsCount);
+    console.log('Course maxStudents:', course.maxStudents);
+    
+    if (activeBookingsCount >= course.maxStudents) {
       return res.status(400).json({
         success: false,
         message: 'Course is fully booked'
@@ -94,6 +157,8 @@ const createBooking = async (req, res) => {
       course: courseId,
       status: { $in: ['pending', 'confirmed', 'in-progress'] }
     });
+
+    console.log('Existing booking:', existingBooking);
 
     if (existingBooking) {
       return res.status(400).json({
@@ -235,16 +300,20 @@ const updateBookingStatus = async (req, res) => {
 
     // Check authorization based on status change
     let isAuthorized = false;
+    const userId = req.user.id.toString();
+    const tutorId = booking.tutor.toString();
+    const studentId = booking.student.toString();
+
+    console.log('Auth check - userId:', userId, 'tutorId:', tutorId, 'role:', req.user.role);
     
     if (req.user.role === 'admin') {
       isAuthorized = true;
     } else if (status === 'confirmed' || status === 'rejected') {
       // Only tutor can confirm or reject
-      isAuthorized = booking.tutor.toString() === req.user.id;
+      isAuthorized = tutorId === userId;
     } else if (status === 'cancelled') {
       // Both student and tutor can cancel
-      isAuthorized = booking.student.toString() === req.user.id || 
-                    booking.tutor.toString() === req.user.id;
+      isAuthorized = studentId === userId || tutorId === userId;
     }
 
     if (!isAuthorized) {
@@ -259,9 +328,9 @@ const updateBookingStatus = async (req, res) => {
     
     // Add notes based on user role
     if (notes) {
-      if (req.user.id === booking.student.toString()) {
+      if (userId === studentId) {
         booking.notes.student = notes;
-      } else if (req.user.id === booking.tutor.toString()) {
+      } else if (userId === tutorId) {
         booking.notes.tutor = notes;
       } else if (req.user.role === 'admin') {
         booking.notes.admin = notes;
@@ -320,6 +389,11 @@ const cancelBooking = async (req, res) => {
     const { id } = req.params;
     const { reason } = req.body;
 
+    console.log('=== CANCEL BOOKING DEBUG ===');
+    console.log('Booking ID:', id);
+    console.log('User ID:', req.user.id);
+    console.log('User Role:', req.user.role);
+
     const booking = await Booking.findById(id);
     if (!booking) {
       return res.status(404).json({
@@ -328,12 +402,19 @@ const cancelBooking = async (req, res) => {
       });
     }
 
+    console.log('Booking Student ID:', booking.student.toString());
+    console.log('Booking Tutor ID:', booking.tutor.toString());
+    console.log('Booking Status:', booking.status);
+
     // Check if user can cancel this booking
-    const canCancel = booking.student.toString() === req.user.id || 
-                     booking.tutor.toString() === req.user.id ||
+    const canCancel = booking.student.toString() === req.user.id.toString() || 
+                     booking.tutor.toString() === req.user.id.toString() ||
                      req.user.role === 'admin';
 
+    console.log('Can Cancel:', canCancel);
+
     if (!canCancel) {
+      console.log('Authorization failed');
       return res.status(403).json({
         success: false,
         message: 'Not authorized to cancel this booking'
@@ -341,7 +422,10 @@ const cancelBooking = async (req, res) => {
     }
 
     // Check if booking can be cancelled
-    if (!booking.canBeCancelled()) {
+    const canBeCancelled = booking.canBeCancelled();
+    console.log('Can Be Cancelled (method):', canBeCancelled);
+
+    if (!canBeCancelled) {
       return res.status(400).json({
         success: false,
         message: 'Booking cannot be cancelled at this time'
@@ -350,6 +434,9 @@ const cancelBooking = async (req, res) => {
 
     // Calculate refund
     const refundAmount = booking.calculateRefund();
+
+    // Lưu trạng thái cũ trước khi cập nhật
+    const previousStatus = booking.status;
 
     // Update booking
     booking.status = 'cancelled';
@@ -362,11 +449,12 @@ const cancelBooking = async (req, res) => {
 
     await booking.save();
 
-    // Update course student count
+    // Update course student count - giảm số học viên khi hủy (bất kể pending hay confirmed)
     const course = await Course.findById(booking.course);
-    if (course && booking.status === 'confirmed') {
+    if (course) {
       course.currentStudents = Math.max(0, course.currentStudents - 1);
       await course.save();
+      console.log('Course student count updated:', course.currentStudents);
     }
 
     res.json({
@@ -468,6 +556,7 @@ const rateBooking = async (req, res) => {
 module.exports = {
   createBooking,
   getMyBookings,
+  getTutorBookingRequests,
   getBookingById,
   updateBookingStatus,
   cancelBooking,

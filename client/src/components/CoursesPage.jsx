@@ -56,52 +56,6 @@ const CoursesPage = () => {
         fetchMyBookings();
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const getStatusColor = (status) => {
-        switch (status) {
-            case 'confirmed': return '#28a745';
-            case 'pending': return '#ffc107';
-            case 'cancelled': return '#dc3545';
-            case 'completed': return '#6c757d';
-            default: return '#007bff';
-        }
-    };
-
-    const getStatusText = (status) => {
-        switch (status) {
-            case 'confirmed': return 'Đã xác nhận';
-            case 'pending': return 'Chờ xác nhận';
-            case 'cancelled': return 'Đã hủy';
-            case 'completed': return 'Hoàn thành';
-            default: return status;
-        }
-    };
-
-    const cancelBooking = async (bookingId) => {
-        if (!confirm('Bạn có chắc muốn hủy đăng ký khóa học này?')) return;
-
-        try {
-            const token = localStorage.getItem('token');
-            const response = await fetch(`http://localhost:5000/api/bookings/${bookingId}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({ status: 'cancelled' })
-            });
-
-            const data = await response.json();
-            if (data.success) {
-                alert('Hủy đăng ký thành công!');
-                fetchMyBookings();
-            } else {
-                alert('Lỗi: ' + data.message);
-            }
-        } catch {
-            alert('Có lỗi xảy ra khi hủy đăng ký');
-        }
-    };
-
     return (
         <div className="courses-page">
             {/* Navbar */}
@@ -183,7 +137,6 @@ const CoursesPage = () => {
             <main className="main-content">
                 <div className="courses-header">
                     <h1 className="courses-title">📚 Khóa học của tôi</h1>
-                    <p className="courses-subtitle">Quản lý và theo dõi các khóa học bạn đã đăng ký</p>
                 </div>
 
                 <div className="my-courses-section">
@@ -203,23 +156,21 @@ const CoursesPage = () => {
                         </div>
                     ) : (
                         <>
-                            <div className="results-info">
-                                <p>✅ Bạn có <strong>{myBookings.length}</strong> khóa học đã được xác nhận</p>
-                            </div>
-                            
                             <div className="my-courses-grid">
                                 {myBookings.map(booking => (
                                     <div 
                                         key={booking._id} 
                                         className="my-course-card"
+                                        onClick={() => {
+                                            if (booking.course?._id) {
+                                                navigate(`/course/${booking.course._id}`);
+                                            }
+                                        }}
+                                        style={{ cursor: 'pointer' }}
                                     >
-                                        <div className="booking-status" style={{ backgroundColor: getStatusColor(booking.status) }}>
-                                            {getStatusText(booking.status)}
-                                        </div>
-                                        
+                                        <div className="status-badge confirmed">Đã xác nhận</div>
                                         <div className="course-content">
                                             <h3 className="course-title">{booking.course?.title || 'Unknown Course'}</h3>
-                                            <p className="course-subject">{booking.course?.subject || 'Unknown Subject'} - {booking.course?.level || 'Unknown Level'}</p>
                                             
                                             <div className="course-tutor">
                                                 <span className="tutor-label">👨‍🏫 Gia sư:</span>
@@ -230,50 +181,27 @@ const CoursesPage = () => {
                                                 <div className="detail-item">
                                                     <span className="label">📅 Ngày bắt đầu:</span>
                                                     <span className="value">
-                                                        {new Date(booking.startDate).toLocaleDateString('vi-VN')}
+                                                        {(() => {
+                                                            // Lấy ngày từ nhiều nguồn
+                                                            const dateStr = booking.startDate || 
+                                                                           booking.schedule?.startDate || 
+                                                                           booking.course?.schedule?.startDate ||
+                                                                           booking.course?.startDate ||
+                                                                           booking.createdAt;
+                                                            if (dateStr) {
+                                                                const date = new Date(dateStr);
+                                                                if (!isNaN(date.getTime())) {
+                                                                    return date.toLocaleDateString('vi-VN');
+                                                                }
+                                                            }
+                                                            return 'Chưa xác định';
+                                                        })()}
                                                     </span>
-                                                </div>
-                                                <div className="detail-item">
-                                                    <span className="label">💰 Giá:</span>
-                                                    <span className="value">{(booking.course?.price || 0).toLocaleString()}đ</span>
                                                 </div>
                                                 <div className="detail-item">
                                                     <span className="label">⏱️ Thời lượng:</span>
                                                     <span className="value">{booking.course?.duration || 0} phút</span>
                                                 </div>
-                                            </div>
-
-                                            <div className="course-actions">
-                                                <button 
-                                                    className="view-details-btn"
-                                                    onClick={() => {
-                                                        console.log('Navigating to course:', booking.course?._id);
-                                                        if (booking.course?._id) {
-                                                            navigate(`/course/${booking.course._id}`);
-                                                        } else {
-                                                            console.error('Course ID is missing!', booking);
-                                                            alert('Không thể xem chi tiết: Thiếu thông tin khóa học');
-                                                        }
-                                                    }}
-                                                >
-                                                    Xem chi tiết
-                                                </button>
-                                                
-                                                {['confirmed', 'pending'].includes(booking.status) && (
-                                                    <button 
-                                                        className="cancel-btn"
-                                                        onClick={() => cancelBooking(booking._id)}
-                                                    >
-                                                        Hủy đăng ký
-                                                    </button>
-                                                )}
-
-                                                <button 
-                                                    className="contact-tutor-btn"
-                                                    onClick={() => navigate(`/tutor/${booking.course?.tutor?._id}`)}
-                                                >
-                                                    Liên hệ gia sư
-                                                </button>
                                             </div>
                                         </div>
                                     </div>
